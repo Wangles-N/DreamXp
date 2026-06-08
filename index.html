@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream XP - App</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel para compilar o JSX no navegador -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body { margin: 0; padding: 0; overflow-x: hidden; }
+        /* Animações Globais que estavam no React */
+        @keyframes wiggle { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+        @keyframes walk { 0%, 100% { transform: translateX(-25px); } 50% { transform: translateX(25px); } }
+    </style>
+</head>
+<body class="bg-slate-900 min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- SVGs e Assets Inline ---
+        const SvgBricks = `url("data:image/svg+xml,%3Csvg width='60' height='30' viewBox='0 0 60 30' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='60' height='30' fill='%232a1b38'/%3E%3Crect width='28' height='13' x='1' y='1' fill='%231f132b'/%3E%3Crect width='28' height='13' x='31' y='1' fill='%231f132b'/%3E%3Crect width='28' height='13' x='16' y='16' fill='%231f132b'/%3E%3Crect width='14' height='13' x='1' y='16' fill='%231f132b'/%3E%3Crect width='14' height='13' x='46' y='16' fill='%231f132b'/%3E%3C/svg%3E")`;
+
+        const SvgEgg = () => (
+          <svg width="100" height="120" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 5C30 5 15 35 15 70C15 100 30 115 50 115C70 115 85 100 85 70C85 35 70 5 50 5Z" fill="#FAF3D3" stroke="#8E6A4B" strokeWidth="6" />
+            <path d="M40 20L55 35L45 50L60 65" stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.6 }} />
+          </svg>
+        );
+
+        const SvgEggCracked = () => (
+          <svg width="100" height="120" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 5C30 5 15 35 15 70C15 100 30 115 50 115C70 115 85 100 85 70C85 35 70 5 50 5Z" fill="#FAF3D3" stroke="#8E6A4B" strokeWidth="6" />
+            <path d="M55 5L45 35L60 60L40 85" stroke="#8E6A4B" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M30 30L40 45L35 55" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" style={{ opacity: 0.6 }} />
+          </svg>
+        );
+
+        const SvgPet = ({ isSleeping = false, emotion = 'neutral', scale = 1 }) => (
+          <svg width={80 * scale} height={80 * scale} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="25" width="40" height="35" fill="#FAF3D3" />
+            <rect x="15" y="30" width="50" height="25" fill="#FAF3D3" />
+            <rect x="25" y="20" width="30" height="40" fill="#FAF3D3" />
+            <rect x="15" y="15" width="15" height="15" fill="#FAF3D3" />
+            <rect x="50" y="15" width="15" height="15" fill="#FAF3D3" />
+            <rect x="20" y="20" width="5" height="5" fill="#D4A3A3" />
+            <rect x="55" y="20" width="5" height="5" fill="#D4A3A3" />
+            <rect x="35" y="20" width="10" height="10" fill="#C4B8D1" />
+            <rect x="25" y="55" width="30" height="5" fill="#6A5A8A" />
+            <rect x="35" y="55" width="10" height="10" fill="#F4D03F" />
+            <rect x="25" y="60" width="30" height="15" fill="#FAF3D3" />
+            <rect x="20" y="65" width="40" height="10" fill="#FAF3D3" />
+            {isSleeping ? (
+              <>
+                <rect x="25" y="40" width="8" height="3" fill="#4A3B69" />
+                <rect x="47" y="40" width="8" height="3" fill="#4A3B69" />
+                <rect x="38" y="45" width="4" height="2" fill="#4A3B69" />
+              </>
+            ) : (
+              <>
+                <rect x="28" y="38" width="4" height="4" fill="#4A3B69" />
+                <rect x="48" y="38" width="4" height="4" fill="#4A3B69" />
+                {emotion === 'happy' && <path d="M 36 43 Q 39 48 42 43" stroke="#4A3B69" strokeWidth="2" fill="none" />}
+                {emotion === 'sad' && <path d="M 36 46 Q 39 42 42 46" stroke="#4A3B69" strokeWidth="2" fill="none" />}
+                {emotion === 'neutral' && <path d="M 37 45 L 39 47 L 41 45" stroke="#4A3B69" strokeWidth="2" fill="none" />}
+              </>
+            )}
+            <rect x="20" y="43" width="6" height="4" fill="#FFBABA" opacity="0.6"/>
+            <rect x="54" y="43" width="6" height="4" fill="#FFBABA" opacity="0.6"/>
+          </svg>
+        );
+
+        // --- Componentes Reutilizáveis ---
+        const Container = ({ children, className = "" }) => (
+          <div className={`bg-[#EFD6B0] border-[4px] border-[#9E7A5B] rounded-[12px] shadow-[0_6px_0_#1E122A] p-4 ${className}`}>
+            {children}
+          </div>
+        );
+
+        const Button = ({ children, onClick, className = "", color = "yellow", disabled = false }) => {
+          const colorStyles = {
+            yellow: "bg-[#FCD261] border-[#D79A31] text-[#333]",
+            grey: "bg-[#E0E0E0] border-[#A0A0A0] text-gray-500",
+            white: "bg-[#F4F4F4] border-[#B0B0B0] text-[#333]",
+          };
+          return (
+            <button
+              onClick={onClick}
+              disabled={disabled}
+              className={`relative w-full py-3 px-4 rounded-[8px] font-bold text-xl uppercase tracking-wider
+              border-t-[4px] border-l-[4px] border-b-[6px] border-r-[4px] 
+              active:translate-y-[2px] active:border-b-[4px] transition-all
+              ${colorStyles[color]} ${className} ${disabled ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}
+              style={{ fontFamily: "'VT323', monospace" }}
+            >
+              {children}
+            </button>
+          );
+        };
+
+        const Input = ({ placeholder, type = "text", value, onChange }) => (
+          <div className="relative w-full mb-4">
+            <input
+              type={type}
+              placeholder={placeholder}
+              value={value}
+              onChange={onChange}
+              className="w-full bg-[#E8E8E8] border-t-[4px] border-l-[4px] border-b-[4px] border-r-[4px] border-t-[#999] border-l-[#999] border-b-[#FFF] border-r-[#FFF] rounded-[8px] px-4 py-3 text-xl text-[#333] outline-none font-bold placeholder-gray-400"
+              style={{ fontFamily: "'VT323', monospace" }}
+            />
+          </div>
+        );
+
+        // --- Aplicação Principal do Dream XP ---
+        function DreamXPApp() {
+          const [currentScreen, setCurrentScreen] = useState('splash');
+          const [petName, setPetName] = useState('');
+          
+          const [selectedObjectives, setSelectedObjectives] = useState([]);
+          const [showPopup, setShowPopup] = useState(false);
+          const [hasPhoto, setHasPhoto] = useState(false);
+          const [activeMission, setActiveMission] = useState(null);
+          const [missionTime, setMissionTime] = useState(null);
+          const [petEmotion, setPetEmotion] = useState('neutral');
+
+          const [missions, setMissions] = useState([
+            { id: 1, title: 'Beber 3L de água', done: false, failed: false },
+            { id: 2, title: 'Ir para faculdade', done: false, failed: false },
+            { id: 3, title: 'Ir para a Academia', done: false, failed: false },
+            { id: 4, title: 'Dormir às 23:30', done: false, failed: false },
+          ]);
+
+          const onboardingOptions = [
+            'Melhorar rotina de sono', 'Chegar no horário', 
+            'Ser mais saudável', 'Rotina constante', 
+            'Aprender idioma', 'Meditar diariamente', 'Ler mais livros'
+          ];
+
+          const getMissionImage = (title) => {
+            const images = {
+              'Beber 3L de água': 'https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=800&q=80',
+              'Ir para faculdade': 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80',
+              'Ir para a Academia': 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80',
+              'Dormir às 23:30': 'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=800&q=80'
+            };
+            return images[title] || 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80';
+          };
+
+          useEffect(() => {
+            if (currentScreen === 'splash') {
+              const timer = setTimeout(() => setCurrentScreen('login'), 3000);
+              return () => clearTimeout(timer);
+            }
+          }, [currentScreen]);
+
+          const handleToggleObjective = (text) => {
+            if (selectedObjectives.includes(text)) {
+              setSelectedObjectives(selectedObjectives.filter(o => o !== text));
+            } else {
+              setSelectedObjectives([...selectedObjectives, text]);
+            }
+          };
+
+          const openMission = (mission) => {
+            if (!mission.done && !mission.failed) {
+              setActiveMission(mission);
+              setHasPhoto(false);
+              setMissionTime(null);
+              setCurrentScreen('mission_detail');
+            }
+          };
+
+          const completeMission = (success) => {
+            setMissions(prev => prev.map(m => m.id === activeMission.id ? { ...m, done: success, failed: !success } : m));
+            setPetEmotion(success ? 'happy' : 'sad');
+            setCurrentScreen('home');
+          };
+
+          const handleNavClick = () => setShowPopup(true);
+
+          return (
+            <div className="relative w-full h-full overflow-hidden" style={{ backgroundImage: SvgBricks, fontFamily: "'VT323', monospace" }}>
+                
+                {/* Pop-up Em Desenvolvimento */}
+                {showPopup && (
+                    <div className="absolute inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60" onClick={() => setShowPopup(false)}>
+                        <div className="bg-[#EFD6B0] border-[4px] border-[#9E7A5B] p-6 rounded-[12px] shadow-[0_6px_0_#1E122A] transform animate-[wiggle_0.3s_ease-in-out] w-[80%] max-w-[300px]">
+                            <p className="text-[#4A3B69] text-3xl font-bold text-center" style={{ fontFamily: "'VT323', monospace" }}>
+                            Aba ainda em<br/>desenvolvimento!
+                            </p>
+                            <Button className="mt-6" onClick={() => setShowPopup(false)}>Entendi</Button>
+                        </div>
+                    </div>
+                )}
+
+                {/* === SCREEN 1: SPLASH === */}
+                {currentScreen === 'splash' && (
+                <div className="absolute inset-0 bg-[#2a1b38] flex flex-col items-center justify-center animate-pulse">
+                    <SvgPet isSleeping={true} scale={1.5} />
+                    <h1 className="text-white text-5xl tracking-widest mt-6" style={{ textShadow: "4px 4px 0px #1E122A" }}>Dream XP</h1>
+                </div>
+                )}
+
+                {/* === SCREEN 2: LOGIN === */}
+                {currentScreen === 'login' && (
+                <div className="absolute inset-0 flex flex-col items-center p-6 justify-center">
+                    <div className="mb-8 animate-bounce"><SvgEgg /></div>
+                    
+                    <div className="w-full max-w-[300px]">
+                    <p className="text-[#EFD6B0] text-xl mb-1 ml-1" style={{ textShadow: "2px 2px 0px #1E122A" }}>Login</p>
+                    <Input placeholder="" />
+                    
+                    <p className="text-[#EFD6B0] text-xl mb-1 ml-1" style={{ textShadow: "2px 2px 0px #1E122A" }}>Senha</p>
+                    <Input type="password" placeholder="" />
+                    
+                    <Button className="mt-4" onClick={() => setCurrentScreen('home')}>Entrar</Button>
+                    
+                    <p className="text-center text-[#EFD6B0] text-xl my-4" style={{ textShadow: "2px 2px 0px #1E122A" }}>OU</p>
+                    
+                    <Button color="white" className="mb-8 flex justify-center space-x-6 tracking-widest">
+                        <span className="font-sans font-bold text-2xl">G</span>
+                        <span className="font-sans font-bold text-2xl">♪</span>
+                        <span className="font-sans font-bold text-2xl">X</span>
+                    </Button>
+
+                    <div className="flex flex-col items-center space-y-4">
+                        <button className="text-[#FCD261] text-xl cursor-pointer hover:underline" style={{ textShadow: "2px 2px 0px #1E122A" }}>Esqueci minha senha</button>
+                        <button 
+                        onClick={() => setCurrentScreen('create_account')}
+                        className="text-[#FCD261] text-xl cursor-pointer hover:underline font-bold" 
+                        style={{ textShadow: "2px 2px 0px #1E122A" }}>
+                        Criar Conta
+                        </button>
+                    </div>
+                    </div>
+                </div>
+                )}
+
+                {/* === SCREEN 3: CREATE ACCOUNT === */}
+                {currentScreen === 'create_account' && (
+                <div className="absolute inset-0 flex flex-col items-center p-6 pt-20">
+                    <h2 className="text-[#FCD261] text-3xl mb-6 font-bold tracking-widest" style={{ textShadow: "2px 2px 0px #1E122A" }}>Criar Login</h2>
+                    
+                    <Container className="w-full max-w-[320px] flex flex-col">
+                    <label className="text-[#4A3B69] text-xl font-bold mb-1 ml-1">NOME</label>
+                    <Input placeholder="" />
+                    
+                    <label className="text-[#4A3B69] text-xl font-bold mb-1 ml-1">EMAIL</label>
+                    <Input placeholder="" />
+                    
+                    <label className="text-[#4A3B69] text-xl font-bold mb-1 ml-1">SENHA</label>
+                    <Input type="password" placeholder="" />
+                    </Container>
+                    
+                    <div className="absolute bottom-12 w-full px-6 max-w-[360px]">
+                    <Button onClick={() => setCurrentScreen('onboarding1')}>AVANÇAR</Button>
+                    </div>
+                </div>
+                )}
+
+                {/* === SCREEN 4: ONBOARDING 1 === */}
+                {currentScreen === 'onboarding1' && (
+                <div className="absolute inset-0 flex flex-col items-center p-6 pt-12">
+                    <div className="flex space-x-2 mb-4">
+                    <div className="w-3 h-3 rounded-full bg-[#EFD6B0]"></div>
+                    <div className="w-3 h-3 rounded-full bg-[#EFD6B0] opacity-50"></div>
+                    <div className="w-6 h-3 rounded-[4px] bg-[#9E7A5B] opacity-50"></div>
+                    </div>
+
+                    <div className="relative bg-[#EFD6B0] border-[4px] border-[#9E7A5B] rounded-[16px] p-4 text-center shadow-[0_6px_0_#1E122A] w-[90%] mb-4">
+                    <p className="text-[#4A3B69] text-3xl leading-8">Quais são os<br/>seus objetivos?</p>
+                    <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[16px] border-t-[#EFD6B0] z-10"></div>
+                    <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[16px] border-l-transparent border-r-[16px] border-r-transparent border-t-[22px] border-t-[#9E7A5B]"></div>
+                    </div>
+
+                    <div className="w-full flex flex-col space-y-2 pb-24 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
+                    {onboardingOptions.map((text, i) => (
+                        <div key={i} onClick={() => handleToggleObjective(text)} className="flex items-center space-x-3 w-full cursor-pointer active:scale-95 transition-transform">
+                        <div className="w-8 h-8 bg-[#D1CCBA] border-[3px] border-[#9E7A5B] rounded-[4px] flex-shrink-0 flex items-center justify-center">
+                            {selectedObjectives.includes(text) && (
+                            <div className="w-4 h-4 bg-[#7CA84A]"></div>
+                            )}
+                        </div>
+                        <Button color="white" className="!py-2 !text-left !px-4 text-[22px] !normal-case flex-grow">{text}</Button>
+                        </div>
+                    ))}
+                    </div>
+
+                    <div className="absolute bottom-6 w-full px-6 max-w-[360px] bg-gradient-to-t from-[#2a1b38] pt-4 pb-2">
+                    <Button onClick={() => setCurrentScreen('onboarding2')}>AVANÇAR</Button>
+                    </div>
+                </div>
+                )}
+
+                {/* === SCREEN 5: ONBOARDING 2 === */}
+                {currentScreen === 'onboarding2' && (
+                <div className="absolute inset-0 flex flex-col items-center p-6 pt-12">
+                    <div className="flex space-x-2 mb-6">
+                    <div className="w-3 h-3 rounded-full bg-[#EFD6B0] opacity-50"></div>
+                    <div className="w-3 h-3 rounded-full bg-[#EFD6B0]"></div>
+                    <div className="w-6 h-3 rounded-[4px] bg-[#9E7A5B] opacity-50"></div>
+                    </div>
+
+                    <div className="relative bg-[#EFD6B0] border-[4px] border-[#9E7A5B] rounded-[16px] p-6 text-center shadow-[0_6px_0_#1E122A] w-[90%] mb-6">
+                    <p className="text-[#4A3B69] text-3xl leading-8">Dê um nome ao seu<br/>novo parceiro!</p>
+                    <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[16px] border-t-[#EFD6B0] z-10"></div>
+                    <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[16px] border-l-transparent border-r-[16px] border-r-transparent border-t-[22px] border-t-[#9E7A5B]"></div>
+                    </div>
+
+                    <div className="my-2"><SvgEggCracked /></div>
+
+                    <div className="w-full mt-8 flex justify-center">
+                    <input 
+                        type="text" 
+                        placeholder="SONECA" 
+                        value={petName}
+                        onChange={(e) => setPetName(e.target.value.toUpperCase())}
+                        className="w-[80%] bg-[#E8E8E8] border-[4px] border-[#A0A0A0] rounded-[8px] px-4 py-3 text-2xl text-center text-[#4A3B69] font-bold outline-none uppercase shadow-inner"
+                        style={{ fontFamily: "'VT323', monospace" }}
+                    />
+                    </div>
+
+                    <div className="absolute bottom-12 w-full px-6 max-w-[360px]">
+                    <Button onClick={() => setCurrentScreen('home')}>AVANÇAR</Button>
+                    </div>
+                </div>
+                )}
+
+                {/* === SCREEN 6: HOME === */}
+                {currentScreen === 'home' && (
+                <div className="absolute inset-0 flex flex-col items-center p-4 pt-8">
+                    <Container className="w-full relative pb-0 overflow-hidden flex flex-col items-center">
+                    <h2 className="text-[#4A3B69] text-4xl mb-2 font-bold z-10">{petName || "SONECA"}</h2>
+                    
+                    <div className="absolute top-4 left-4 w-10 h-10 border-[3px] border-[#9E7A5B] rounded-full flex items-center justify-center bg-[#D1CCBA] z-10">
+                        <div className="w-4 h-4 border-[2px] border-[#9E7A5B] rounded-full relative">
+                        <div className="absolute top-0 left-1.5 w-0.5 h-2 bg-[#9E7A5B]"></div>
+                        <div className="absolute top-1.5 left-1.5 w-2 h-0.5 bg-[#9E7A5B]"></div>
+                        </div>
+                    </div>
+                    
+                    {/* Cena do Pet Animada (Quarto Retrô) */}
+                    <div className="w-full h-[180px] bg-[#744b9e] border-t-[4px] border-[#9E7A5B] relative mt-4 rounded-b-[8px] overflow-hidden flex items-end justify-center">
+                        
+                        <div className="absolute top-4 left-1/2 -translate-x-1/2 w-[70px] h-[75px] bg-[#5bebd8] border-[4px] border-[#8c5a35] flex flex-col justify-end overflow-hidden z-0">
+                        <div className="w-[30px] h-[12px] bg-white absolute top-2 left-[-5px] opacity-80 rounded-full"></div>
+                        <div className="w-[40px] h-[16px] bg-white absolute top-8 right-[-10px] opacity-80 rounded-full"></div>
+                        <div className="w-full h-[25px] bg-[#6cc24a] rounded-t-lg"></div>
+                        </div>
+                        <div className="absolute top-3 left-1/2 -translate-x-[45px] w-[25px] h-[80px] bg-[#f59c47] rounded-b-md border-r-[2px] border-[#d47b28] z-0 shadow-[2px_0_0_rgba(0,0,0,0.1)]"></div>
+                        <div className="absolute top-3 left-1/2 translate-x-[20px] w-[25px] h-[80px] bg-[#f59c47] rounded-b-md border-l-[2px] border-[#d47b28] z-0 shadow-[-2px_0_0_rgba(0,0,0,0.1)]"></div>
+                        <div className="absolute top-2 left-1/2 -translate-x-1/2 w-[100px] h-[6px] bg-[#5c3a21] rounded-sm z-0"></div>
+
+                        <div className="absolute bottom-[38px] left-2 flex items-end z-10">
+                        <div className="w-[8px] h-[55px] bg-[#5c3a21] rounded-t-md"></div>
+                        <div className="w-[65px] h-[35px] bg-[#8c5a35] rounded-tr-md flex flex-col justify-end relative border-b-[4px] border-[#6b4224]">
+                            <div className="absolute bottom-[15px] left-[4px] w-[35px] h-[14px] bg-white border-[2px] border-[#e0e0e0] rounded-md"></div>
+                            <div className="w-full h-[18px] bg-[#109c90] border-t-[2px] border-[#0c7a71] rounded-tr-sm"></div>
+                        </div>
+                        <div className="w-[6px] h-[25px] bg-[#5c3a21] rounded-t-sm"></div>
+                        </div>
+
+                        <div className="absolute bottom-[38px] right-4 flex flex-col items-center z-10">
+                        <div className="w-[30px] h-[26px] bg-[#d9d9d9] border-[3px] border-[#8c8c8c] rounded-md flex items-center justify-center mb-1 shadow-sm">
+                            <div className="w-[20px] h-[16px] bg-[#5bebd8] border-[1px] border-[#fff]"></div>
+                        </div>
+                        <div className="w-[45px] h-[20px] bg-[#8c5a35] flex justify-between border-t-[3px] border-[#a67146]">
+                            <div className="w-[6px] h-full bg-[#5c3a21] ml-1"></div>
+                            <div className="w-[6px] h-full bg-[#5c3a21] mr-1"></div>
+                        </div>
+                        </div>
+
+                        <div className="absolute bottom-[38px] w-full h-[8px] bg-[#4a2e66] z-0"></div>
+                        <div className="absolute bottom-0 w-full h-[38px] bg-[#8a4f6b] overflow-hidden z-0 border-t-[2px] border-[#66364d]">
+                        <div className="w-full h-full opacity-40" style={{ backgroundImage: 'repeating-linear-gradient(90deg, transparent, transparent 20px, #4a1f33 20px, #4a1f33 22px)' }}></div>
+                        </div>
+                        <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-[130px] h-[22px] bg-[#e86a73] border-[3px] border-[#f7e1cd] flex items-center justify-center z-10 shadow-sm">
+                        <div className="w-[90%] h-[8px] bg-[#f7e1cd] opacity-40"></div>
+                        </div>
+
+                        <div className="relative mb-4 z-20 animate-[walk_6s_ease-in-out_infinite]">
+                        <SvgPet scale={1} emotion={petEmotion} />
+                        </div>
+                    </div>
+                    </Container>
+
+                    <div className="flex w-full space-x-1 my-4 px-2">
+                    {[...Array(20)].map((_, i) => (
+                        <div key={i} className={`flex-1 h-8 border-[2px] border-[#1E122A] rounded-[2px] ${i < 5 ? 'bg-[#AEE265]' : 'bg-[#7A6A61]'}`}></div>
+                    ))}
+                    </div>
+
+                    <Button color="yellow" className="!py-2 text-2xl mb-4 pointer-events-none">MISSÕES</Button>
+
+                    <div className="w-full flex flex-col space-y-3 pb-24 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
+                    {missions.map(mission => (
+                        <Button 
+                        key={mission.id}
+                        color={mission.done || mission.failed ? "grey" : "white"} 
+                        className={`!text-left !px-4 text-[22px] !normal-case ${mission.done || mission.failed ? 'line-through text-[#999] opacity-70' : ''}`}
+                        onClick={() => openMission(mission)}
+                        >
+                        {mission.title}
+                        </Button>
+                    ))}
+                    </div>
+
+                    <div className="absolute bottom-0 w-full bg-[#EFD6B0] border-t-[4px] border-[#9E7A5B] h-[80px] flex justify-around items-center px-4 rounded-b-[36px] z-40">
+                    <div onClick={handleNavClick} className="w-[50px] h-[50px] bg-[#2A1B38] rounded-[10px] border-[3px] border-[#9E7A5B] flex items-center justify-center opacity-80 cursor-pointer hover:scale-105 transition-transform">
+                        <div className="w-[24px] h-[18px] bg-[#EFD6B0] rounded-[4px] relative">
+                        <div className="absolute bottom-0 left-1 w-2 h-3 bg-[#EFD6B0] transform translate-y-1 -skew-x-12"></div>
+                        </div>
+                    </div>
+                    <div className="w-[60px] h-[60px] bg-[#2A1B38] rounded-[12px] border-[4px] border-[#FCD261] flex items-center justify-center relative -top-2 shadow-[0_4px_0_#9E7A5B] cursor-pointer">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="#EFD6B0"><path d="M12 3L4 9V21H9V14H15V21H20V9L12 3Z" /></svg>
+                        <div className="absolute -top-1 -left-1 w-2 h-2 bg-[#FCD261]"></div><div className="absolute -top-1 -right-1 w-2 h-2 bg-[#FCD261]"></div>
+                        <div className="absolute -bottom-1 -left-1 w-2 h-2 bg-[#FCD261]"></div><div className="absolute -bottom-1 -right-1 w-2 h-2 bg-[#FCD261]"></div>
+                    </div>
+                    <div onClick={handleNavClick} className="w-[50px] h-[50px] bg-[#EFD6B0] rounded-[10px] border-[3px] border-[#9E7A5B] flex items-center justify-center cursor-pointer hover:scale-105 transition-transform">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4A3B69" strokeWidth="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                    </div>
+                    <div onClick={handleNavClick} className="w-[50px] h-[50px] bg-[#EFD6B0] rounded-[10px] border-[3px] border-[#9E7A5B] flex items-center justify-center cursor-pointer hover:scale-105 transition-transform">
+                        <svg width="28" height="24" viewBox="0 0 24 24" fill="#4A3B69"><path d="M2 22H22V20H2V22ZM20 6L16 12L12 4L8 12L4 6V18H20V6Z"/></svg>
+                    </div>
+                    </div>
+                </div>
+                )}
+
+                {/* === SCREEN 7: DETALHES DA MISSÃO === */}
+                {currentScreen === 'mission_detail' && activeMission && (
+                <div className="absolute inset-0 flex flex-col p-4 pt-8 pb-0">
+                    <div className="bg-[#EAEAEA] border-[4px] border-[#9E7A5B] rounded-[8px] flex items-center p-2 mb-4">
+                    <button 
+                        onClick={() => setCurrentScreen('home')}
+                        className="bg-[#EFD6B0] border-[2px] border-[#9E7A5B] w-[40px] h-[40px] rounded-[6px] flex items-center justify-center mr-4"
+                    >
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4A3B69" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    </button>
+                    <h2 className="text-[#4A3B69] text-2xl font-bold uppercase tracking-widest pt-1">Detalhes da missão</h2>
+                    </div>
+
+                    <div className="bg-[#EAEAEA] border-[4px] border-[#9E7A5B] rounded-[12px] p-2 mb-4 flex flex-col relative z-20">
+                    <span className="text-[#4A3B69] text-xl font-bold mb-1">EXP Obtido:</span>
+                    <div className="flex w-full space-x-[2px] h-[20px] mb-1">
+                        {[...Array(30)].map((_, i) => (
+                        <div key={i} className={`flex-1 h-full border-[1px] border-[#1E122A] rounded-[1px] ${i < 10 ? 'bg-[#AEE265]' : 'bg-[#7A6A61]'}`}></div>
+                        ))}
+                    </div>
+                    </div>
+
+                    <Container className="w-full flex-grow flex flex-col items-center py-6 shadow-none">
+                    <div className="w-full bg-[#EAEAEA] border-[4px] border-[#A0A0A0] border-b-[#FFF] border-r-[#FFF] rounded-[8px] py-4 text-center mb-6 px-2">
+                        <span className="text-[#333] text-[26px]">{activeMission.title}</span>
+                    </div>
+
+                    <span className="text-[#4A3B69] text-2xl mb-2">Horário Realizado:</span>
+                    <div className="flex items-center justify-center space-x-2 mb-8">
+                        <div className="w-[60px] h-[50px] bg-[#A08E7A] border-[4px] border-[#7A6A61] rounded-[8px] flex justify-center items-center">
+                        <span className="text-white text-3xl font-bold">{missionTime ? missionTime.split(':')[0] : '--'}</span>
+                        </div>
+                        <span className="text-[#4A3B69] text-3xl font-bold">:</span>
+                        <div className="w-[60px] h-[50px] bg-[#A08E7A] border-[4px] border-[#7A6A61] rounded-[8px] flex justify-center items-center">
+                        <span className="text-white text-3xl font-bold">{missionTime ? missionTime.split(':')[1] : '--'}</span>
+                        </div>
+                    </div>
+
+                    <Button 
+                        color="yellow" 
+                        className={`!w-[90%] mb-8 text-2xl !py-4 transition-colors ${hasPhoto ? '!bg-[#AEE265] !border-[#7CA84A]' : ''}`}
+                        onClick={() => setCurrentScreen('camera')}
+                    >
+                        {hasPhoto ? "✓ Foto incluída" : "+ Incluir foto"}
+                    </Button>
+
+                    <span className="text-[#FCD261] text-[26px] mb-4 text-center leading-7" style={{ textShadow: "2px 2px 0px #1E122A" }}>Tarefa realizada com sucesso?</span>
+                    <div className="flex space-x-6">
+                        <button 
+                        onClick={() => completeMission(true)}
+                        className="w-[80px] h-[80px] bg-[#EFD6B0] border-[4px] border-[#9E7A5B] rounded-[12px] flex items-center justify-center shadow-[0_6px_0_#7A6A61] active:translate-y-2 active:shadow-none transition-all"
+                        >
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#7CA84A" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </button>
+                        <button 
+                        onClick={() => completeMission(false)}
+                        className="w-[80px] h-[80px] bg-[#EFD6B0] border-[4px] border-[#9E7A5B] rounded-[12px] flex items-center justify-center shadow-[0_6px_0_#7A6A61] active:translate-y-2 active:shadow-none transition-all"
+                        >
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4A3A3" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                    </div>
+                    </Container>
+                    
+                    <div className="absolute bottom-2 left-2 flex items-end">
+                    <SvgPet scale={0.8} emotion="neutral" />
+                    <div className="text-[#C4B8D1] text-5xl font-bold -ml-2 mb-6" style={{ textShadow: "2px 2px 0px #1E122A" }}>?</div>
+                    </div>
+                </div>
+                )}
+
+                {/* === SCREEN 8: CAMERA === */}
+                {currentScreen === 'camera' && activeMission && (
+                <div className="absolute inset-0 flex flex-col p-4 pt-8 pb-6 bg-[#2a1b38]">
+                    <div className="bg-[#EAEAEA] border-[4px] border-[#9E7A5B] rounded-[8px] flex items-center p-2 mb-4 shrink-0">
+                    <button 
+                        onClick={() => setCurrentScreen('mission_detail')}
+                        className="bg-[#EFD6B0] border-[2px] border-[#9E7A5B] w-[40px] h-[40px] rounded-[6px] flex items-center justify-center mr-4"
+                    >
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4A3B69" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    </button>
+                    <h2 className="text-[#4A3B69] text-2xl font-bold uppercase tracking-widest pt-1">Simular Câmera</h2>
+                    </div>
+
+                    <Container className="w-full flex-grow flex flex-col items-center p-2 shadow-none overflow-hidden mb-4">
+                    <div 
+                        className="w-full h-full bg-[#EAEAEA] border-[4px] border-[#9E7A5B] rounded-[8px] bg-cover bg-center transition-all duration-500"
+                        style={{ backgroundImage: `url('${getMissionImage(activeMission.title)}')` }}
+                    ></div>
+                    </Container>
+
+                    <Button 
+                    color="yellow" 
+                    className="text-[28px] !py-4 shrink-0"
+                    onClick={() => {
+                        setHasPhoto(true);
+                        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        setMissionTime(time);
+                        setCurrentScreen('mission_detail');
+                    }}
+                    >
+                    Concluir Foto
+                    </Button>
+                </div>
+                )}
+            </div>
+          );
+        }
+
+        // --- Mockup do Celular ---
+        function DeviceMockup() {
+            return (
+                <div className="min-h-screen w-full bg-slate-900 flex items-center justify-center py-10 px-4 font-sans" 
+                     style={{ backgroundImage: 'radial-gradient(circle at center, #1e293b 0%, #020617 100%)' }}>
+                    
+                    {/* Carcaça do Celular */}
+                    <div className="relative w-[393px] h-[852px] bg-black rounded-[55px] shadow-2xl shadow-black/80 border-[12px] border-black ring-1 ring-gray-700 flex flex-col items-center overflow-hidden transform scale-[0.85] sm:scale-100 origin-center transition-transform duration-300">
+                        
+                        {/* Notch / Câmera Frontal (Dynamic Island Style) */}
+                        <div className="absolute top-2 w-[110px] h-[30px] bg-black rounded-[20px] z-[60] flex items-center justify-center shadow-inner">
+                            <div className="w-[10px] h-[10px] bg-[#111] rounded-full border-[1px] border-gray-800 shadow-inner mr-2"></div>
+                            <div className="w-[30px] h-[10px] bg-[#111] rounded-full border-[1px] border-gray-800 shadow-inner"></div>
+                        </div>
+
+                        {/* Botões Laterais Falsos (Visual apenas) */}
+                        <div className="absolute top-[120px] -left-[14px] w-[3px] h-[30px] bg-gray-700 rounded-l-md"></div>
+                        <div className="absolute top-[170px] -left-[14px] w-[3px] h-[55px] bg-gray-700 rounded-l-md"></div>
+                        <div className="absolute top-[240px] -left-[14px] w-[3px] h-[55px] bg-gray-700 rounded-l-md"></div>
+                        <div className="absolute top-[180px] -right-[14px] w-[3px] h-[80px] bg-gray-700 rounded-r-md"></div>
+
+                        {/* Tela do Aplicativo */}
+                        <div className="w-full h-full bg-[#121212] relative overflow-hidden rounded-[40px] border-[4px] border-black">
+                            <DreamXPApp />
+                        </div>
+                        
+                    </div>
+                </div>
+            );
+        }
+
+        // Renderização do React
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<DeviceMockup />);
+    </script>
+</body>
+</html>
